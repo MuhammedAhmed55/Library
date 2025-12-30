@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Books | LibraFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; min-height: 100vh; }
+        
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            position: fixed;
+            height: 100%;
+            padding: 25px 0;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 25px;
+        }
+        
+        .logo i { font-size: 28px; color: #e94560; }
+        .logo h1 { font-size: 24px; color: white; font-weight: 700; }
+        
+        .nav-menu { padding: 0 15px; }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-item.active { background: #e94560; color: white; }
+        .nav-item i { width: 20px; font-size: 16px; }
+        
+        .nav-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 20px 15px; }
+        
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 { font-size: 28px; color: #1a1a2e; font-weight: 700; }
+        .page-header p { color: #666; margin-top: 5px; font-size: 14px; }
+        
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        
+        table { width: 100%; border-collapse: collapse; }
+        
+        thead tr { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        
+        th {
+            padding: 18px 20px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 18px 20px;
+            color: #333;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tbody tr { transition: all 0.3s; }
+        tbody tr:hover { background: #f8f9ff; }
+        tbody tr:last-child td { border-bottom: none; }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success { background: rgba(46, 204, 113, 0.15); color: #27ae60; }
+        .badge-danger { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+        
+        .actions { display: flex; gap: 8px; justify-content: center; }
+        
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-edit { background: rgba(52, 152, 219, 0.1); color: #3498db; }
+        .btn-edit:hover { background: #3498db; color: white; }
+        .btn-delete { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+        .btn-delete:hover { background: #e74c3c; color: white; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state i { font-size: 48px; color: #ddd; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-book-open"></i>
+            <h1>LibraFlow</h1>
+        </div>
+        <nav class="nav-menu">
+            <a href="{{ url_for('admin.dashboard') }}" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="{{ url_for('admin.books_page') }}" class="nav-item active"><i class="fas fa-book"></i> Manage Books</a>
+            <a href="{{ url_for('admin.add_book_page') }}" class="nav-item"><i class="fas fa-plus-circle"></i> Add Book</a>
+            <a href="{{ url_for('admin.users_page') }}" class="nav-item"><i class="fas fa-users"></i> Users</a>
+            <a href="{{ url_for('admin.borrowed_books_page') }}" class="nav-item"><i class="fas fa-exchange-alt"></i> Borrowed Books</a>
+            <div class="nav-divider"></div>
+            <a href="{{ url_for('auth.logout') }}" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1>Manage Books</h1>
+                <p>View, edit, and manage your library collection</p>
+            </div>
+            <a href="{{ url_for('admin.add_book_page') }}" class="btn-primary">
+                <i class="fas fa-plus"></i> Add New Book
+            </a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th style="text-align:center;">Total</th>
+                        <th style="text-align:center;">Available</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><strong>#{{ book.id }}</strong></td>
+                        <td>{{ book.title }}</td>
+                        <td>{{ book.author }}</td>
+                        <td><code style="background:#f0f0f0;padding:4px 8px;border-radius:4px;font-size:12px;">{{ book.isbn }}</code></td>
+                        <td style="text-align:center;">{{ book.copies_total }}</td>
+                        <td style="text-align:center;">
+                            <span class="badge {% if book.copies_avail > 0 %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ book.copies_avail }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a href="{{ url_for('admin.edit_book_page', id=book.id) }}" class="btn-action btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="{{ url_for('admin.delete_book_page', id=book.id) }}" class="btn-action btn-delete" onclick="return confirm('Are you sure you want to delete this book?')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if not books %}
+            <div class="empty-state">
+                <i class="fas fa-book"></i>
+                <p>No books found. Add your first book to get started!</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

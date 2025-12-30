@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Books | LibraFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 100vh; padding: 40px; }
+.page-header { margin-bottom: 40px; animation: fadeIn 0.5s ease; }
+.page-title { color: #fff; font-size: 32px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; }
+.page-title i { color: #e94560; }
+.books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+.book-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); padding: 28px; transition: all 0.4s ease; animation: slideUp 0.6s ease backwards; }
+.book-card:hover { transform: translateY(-8px); border-color: rgba(233,69,96,0.5); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+.book-card:nth-child(1) { animation-delay: 0.1s; }
+.book-card:nth-child(2) { animation-delay: 0.2s; }
+.book-card:nth-child(3) { animation-delay: 0.3s; }
+.book-card:nth-child(4) { animation-delay: 0.4s; }
+.book-icon { width: 55px; height: 55px; background: linear-gradient(135deg, #e94560, #0f3460); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.book-icon i { font-size: 22px; color: #fff; }
+.book-title { color: #fff; font-size: 18px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
+.book-info { color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.book-info i { color: #e94560; width: 16px; }
+.availability { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; margin-top: 12px; }
+.available { background: rgba(46,204,113,0.2); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); }
+.unavailable { background: rgba(231,76,60,0.2); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); }
+.btn-view { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: linear-gradient(135deg, #e94560 0%, #0f3460 100%); color: #fff; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 500; margin-top: 18px; transition: all 0.3s ease; }
+.btn-view:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(233,69,96,0.4); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+    <div class="page-header">
+        <h1 class="page-title"><i class="fas fa-book-open"></i>Books Collection</h1>
+    </div>
+
+    <div class="books-grid">
+        {% for book in books %}
+        <div class="book-card">
+            <div class="book-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <h3 class="book-title">{{ book.title }}</h3>
+            <p class="book-info"><i class="fas fa-user-edit"></i>{{ book.author }}</p>
+            <p class="book-info"><i class="fas fa-barcode"></i>{{ book.isbn }}</p>
+            <span class="availability {% if book.copies_avail > 0 %}available{% else %}unavailable{% endif %}">
+                <i class="fas {% if book.copies_avail > 0 %}fa-check-circle{% else %}fa-times-circle{% endif %}"></i>
+                {{ book.copies_avail }} available
+            </span>
+            <br>
+            <a href="{{ url_for('user.book_detail', id=book.id) }}" class="btn-view"><i class="fas fa-eye"></i>View Details</a>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

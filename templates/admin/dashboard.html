@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | LibraFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            position: fixed;
+            height: 100%;
+            padding: 25px 0;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 25px;
+        }
+        
+        .logo i { font-size: 28px; color: #e94560; }
+        .logo h1 { font-size: 24px; color: white; font-weight: 700; }
+        
+        .nav-menu { padding: 0 15px; }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-item.active { background: #e94560; color: white; }
+        .nav-item i { width: 20px; font-size: 16px; }
+        
+        .nav-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin: 20px 15px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 {
+            font-size: 28px;
+            color: #1a1a2e;
+            font-weight: 700;
+        }
+        
+        .page-header p {
+            color: #666;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #e94560, #0f3460);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+        
+        .stat-card.books::before { background: #3498db; }
+        .stat-card.users::before { background: #2ecc71; }
+        .stat-card.borrowed::before { background: #f39c12; }
+        .stat-card.returned::before { background: #9b59b6; }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card.books .stat-icon { background: rgba(52,152,219,0.1); color: #3498db; }
+        .stat-card.users .stat-icon { background: rgba(46,204,113,0.1); color: #2ecc71; }
+        .stat-card.borrowed .stat-icon { background: rgba(243,156,18,0.1); color: #f39c12; }
+        .stat-card.returned .stat-icon { background: rgba(155,89,182,0.1); color: #9b59b6; }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        
+        .stat-change {
+            font-size: 13px;
+            color: #2ecc71;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Quick Actions */
+        .section-title {
+            font-size: 18px;
+            color: #1a1a2e;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .action-card:hover {
+            border-color: #e94560;
+            transform: translateX(5px);
+        }
+        
+        .action-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #e94560, #0f3460);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .action-text h4 { color: #1a1a2e; font-size: 15px; font-weight: 600; }
+        .action-text p { color: #666; font-size: 13px; margin-top: 3px; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-book-open"></i>
+            <h1>LibraFlow</h1>
+        </div>
+        <nav class="nav-menu">
+            <a href="{{ url_for('admin.dashboard') }}" class="nav-item active">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin.books_page') }}" class="nav-item">
+                <i class="fas fa-book"></i> Manage Books
+            </a>
+            <a href="{{ url_for('admin.add_book_page') }}" class="nav-item">
+                <i class="fas fa-plus-circle"></i> Add Book
+            </a>
+            <a href="{{ url_for('admin.users_page') }}" class="nav-item">
+                <i class="fas fa-users"></i> Users
+            </a>
+            <a href="{{ url_for('admin.borrowed_books_page') }}" class="nav-item">
+                <i class="fas fa-exchange-alt"></i> Borrowed Books
+            </a>
+            <div class="nav-divider"></div>
+            <a href="{{ url_for('auth.logout') }}" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's what's happening with your library.</p>
+            </div>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <div style="font-weight: 600; color: #1a1a2e; font-size: 14px;">Admin</div>
+                        <div style="font-size: 12px; color: #666;">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <a href="{{ url_for('admin.books_page') }}" class="stat-card books">
+                <div class="stat-icon"><i class="fas fa-book"></i></div>
+                <div class="stat-label">Total Books</div>
+                <div class="stat-value">{{ total_books }}</div>
+                <div class="stat-change"><i class="fas fa-arrow-up"></i> Available in library</div>
+            </a>
+            <a href="{{ url_for('admin.users_page') }}" class="stat-card users">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value">{{ total_users }}</div>
+                <div class="stat-change"><i class="fas fa-user-plus"></i> Registered members</div>
+            </a>
+            <a href="{{ url_for('admin.borrowed_books_page') }}" class="stat-card borrowed">
+                <div class="stat-icon"><i class="fas fa-hand-holding"></i></div>
+                <div class="stat-label">Currently Borrowed</div>
+                <div class="stat-value">{{ borrowed }}</div>
+                <div class="stat-change" style="color: #f39c12;"><i class="fas fa-clock"></i> Active borrows</div>
+            </a>
+            <a href="{{ url_for('admin.borrowed_books_page') }}" class="stat-card returned">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-label">Returned Books</div>
+                <div class="stat-value">{{ returned }}</div>
+                <div class="stat-change" style="color: #9b59b6;"><i class="fas fa-undo"></i> Successfully returned</div>
+            </a>
+        </div>
+
+        <!-- Quick Actions -->
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="quick-actions">
+            <a href="{{ url_for('admin.add_book_page') }}" class="action-card">
+                <div class="action-icon"><i class="fas fa-plus"></i></div>
+                <div class="action-text">
+                    <h4>Add New Book</h4>
+                    <p>Add a book to library</p>
+                </div>
+            </a>
+            <a href="{{ url_for('admin.users_page') }}" class="action-card">
+                <div class="action-icon"><i class="fas fa-user-cog"></i></div>
+                <div class="action-text">
+                    <h4>Manage Users</h4>
+                    <p>View & manage members</p>
+                </div>
+            </a>
+            <a href="{{ url_for('admin.books_page') }}" class="action-card">
+                <div class="action-icon"><i class="fas fa-edit"></i></div>
+                <div class="action-text">
+                    <h4>Edit Books</h4>
+                    <p>Update book details</p>
+                </div>
+            </a>
+            <a href="{{ url_for('admin.borrowed_books_page') }}" class="action-card">
+                <div class="action-icon"><i class="fas fa-list-alt"></i></div>
+                <div class="action-text">
+                    <h4>View Transactions</h4>
+                    <p>Borrow & return history</p>
+                </div>
+            </a>
+        </div>
+    </main>
+</body>
+</html>

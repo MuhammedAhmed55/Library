@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Books | LibraFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 100vh; }
+.navbar { background: rgba(26,26,46,0.95); backdrop-filter: blur(10px); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 100; }
+.logo { color: #fff; font-size: 24px; font-weight: 700; }
+.logo i { color: #e94560; margin-right: 10px; }
+.nav-links { display: flex; gap: 30px; align-items: center; }
+.nav-link { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s ease; padding: 8px 0; position: relative; }
+.nav-link:hover, .nav-link.active { color: #e94560; }
+.nav-link.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: #e94560; border-radius: 2px; }
+.btn-logout { padding: 10px 24px; background: linear-gradient(135deg, #e94560, #0f3460); color: #fff; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s ease; }
+.btn-logout:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233,69,96,0.4); }
+.main { padding: 40px; }
+.page-header { margin-bottom: 40px; animation: fadeIn 0.5s ease; }
+.page-title { color: #fff; font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.page-subtitle { color: rgba(255,255,255,0.6); font-size: 16px; }
+.table-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; animation: slideUp 0.6s ease; }
+table { width: 100%; border-collapse: collapse; }
+th { background: rgba(233,69,96,0.3); color: #fff; padding: 18px 24px; text-align: left; font-weight: 500; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+td { padding: 18px 24px; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+tr { transition: all 0.3s ease; }
+tbody tr:hover { background: rgba(233,69,96,0.1); }
+.badge { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.badge-borrowed { background: rgba(243,156,18,0.2); color: #f39c12; border: 1px solid rgba(243,156,18,0.3); }
+.badge-returned { background: rgba(46,204,113,0.2); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); }
+.btn-return { padding: 10px 20px; background: linear-gradient(135deg, #2ecc71, #27ae60); color: #fff; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s ease; }
+.btn-return:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(46,204,113,0.4); }
+.text-muted { color: rgba(255,255,255,0.4); font-style: italic; }
+.empty-state { text-align: center; padding: 80px 40px; animation: fadeIn 0.5s ease; }
+.empty-state i { font-size: 80px; color: rgba(233,69,96,0.4); margin-bottom: 25px; }
+.empty-state h3 { color: #fff; font-size: 24px; margin-bottom: 12px; }
+.empty-state p { color: rgba(255,255,255,0.5); font-size: 16px; margin-bottom: 30px; }
+.btn-browse { padding: 16px 36px; background: linear-gradient(135deg, #e94560 0%, #0f3460 100%); color: #fff; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; transition: all 0.3s ease; }
+.btn-browse:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(233,69,96,0.4); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-book-open"></i>LibraFlow</div>
+        <div class="nav-links">
+            <a href="{{ url_for('user.dashboard') }}" class="nav-link"><i class="fas fa-compass" style="margin-right:6px;"></i>Browse Books</a>
+            <a href="{{ url_for('user.my_books') }}" class="nav-link active"><i class="fas fa-book-reader" style="margin-right:6px;"></i>My Books</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt" style="margin-right:6px;"></i>Logout</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <div class="page-header">
+            <h1 class="page-title"><i class="fas fa-book-reader" style="color:#e94560;margin-right:15px;"></i>My Borrowed Books</h1>
+            <p class="page-subtitle">View and manage your borrowed books</p>
+        </div>
+
+        {% if borrowed_books %}
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th>Borrow Date</th>
+                        <th>Return Date</th>
+                        <th style="text-align:center;">Status</th>
+                        <th style="text-align:center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in borrowed_books %}
+                    <tr>
+                        <td><i class="fas fa-book" style="color:#e94560;margin-right:10px;"></i>{{ record.title }}</td>
+                        <td>{{ record.author }}</td>
+                        <td>{{ record.isbn }}</td>
+                        <td>{{ record.borrow_date }}</td>
+                        <td>{{ record.return_date if record.return_date else '—' }}</td>
+                        <td style="text-align:center;">
+                            <span class="badge {% if record.status == 'borrowed' %}badge-borrowed{% else %}badge-returned{% endif %}">
+                                <i class="fas {% if record.status == 'borrowed' %}fa-clock{% else %}fa-check{% endif %}"></i>
+                                {{ record.status }}
+                            </span>
+                        </td>
+                        <td style="text-align:center;">
+                            {% if record.status == 'borrowed' %}
+                            <a href="{{ url_for('user.return_book_page', borrow_id=record.id, book_id=record.book_id) }}" class="btn-return"><i class="fas fa-undo"></i>Return</a>
+                            {% else %}
+                            <span class="text-muted">Returned</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-book-open"></i>
+            <h3>No Books Yet</h3>
+            <p>You haven't borrowed any books yet. Start exploring our collection!</p>
+            <a href="{{ url_for('user.dashboard') }}" class="btn-browse"><i class="fas fa-compass"></i>Browse Books</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book | LibraFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; min-height: 100vh; }
+        
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            position: fixed;
+            height: 100%;
+            padding: 25px 0;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .logo { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 25px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 25px; }
+        .logo i { font-size: 28px; color: #e94560; }
+        .logo h1 { font-size: 24px; color: white; font-weight: 700; }
+        
+        .nav-menu { padding: 0 15px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 20px; color: rgba(255,255,255,0.7); text-decoration: none; border-radius: 10px; margin-bottom: 5px; transition: all 0.3s; font-size: 14px; font-weight: 500; }
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-item.active { background: #e94560; color: white; }
+        .nav-item i { width: 20px; font-size: 16px; }
+        .nav-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 20px 15px; }
+        
+        .main-content { margin-left: 260px; padding: 30px; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .page-header { margin-bottom: 30px; }
+        .page-header h1 { font-size: 28px; color: #1a1a2e; font-weight: 700; }
+        .page-header p { color: #666; margin-top: 5px; font-size: 14px; }
+        
+        .form-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #1a1a2e; font-weight: 600; font-size: 14px; }
+        
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #999; }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #e94560;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.1);
+        }
+        
+        .input-wrapper:focus-within i { color: #e94560; }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3); }
+        
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: #666; text-decoration: none; font-size: 14px; margin-top: 20px; transition: color 0.3s; }
+        .back-link:hover { color: #e94560; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-book-open"></i><h1>LibraFlow</h1></div>
+        <nav class="nav-menu">
+            <a href="{{ url_for('admin.dashboard') }}" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="{{ url_for('admin.books_page') }}" class="nav-item"><i class="fas fa-book"></i> Manage Books</a>
+            <a href="{{ url_for('admin.add_book_page') }}" class="nav-item active"><i class="fas fa-plus-circle"></i> Add Book</a>
+            <a href="{{ url_for('admin.users_page') }}" class="nav-item"><i class="fas fa-users"></i> Users</a>
+            <a href="{{ url_for('admin.borrowed_books_page') }}" class="nav-item"><i class="fas fa-exchange-alt"></i> Borrowed Books</a>
+            <div class="nav-divider"></div>
+            <a href="{{ url_for('auth.logout') }}" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Add New Book</h1>
+            <p>Add a new book to your library collection</p>
+        </div>
+
+        <div class="form-card">
+            <form method="POST" action="{{ url_for('admin.add_book_page') }}">
+                <div class="form-group">
+                    <label>Book Title</label>
+                    <div class="input-wrapper">
+                        <input type="text" name="title" placeholder="Enter book title" required>
+                        <i class="fas fa-book"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <div class="input-wrapper">
+                        <input type="text" name="author" placeholder="Enter author name" required>
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <div class="input-wrapper">
+                        <input type="text" name="isbn" placeholder="Enter ISBN number">
+                        <i class="fas fa-barcode"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Total Copies</label>
+                    <div class="input-wrapper">
+                        <input type="number" name="copies_total" placeholder="Number of copies" min="1" value="1" required>
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-plus-circle"></i> Add Book
+                </button>
+            </form>
+            <a href="{{ url_for('admin.books_page') }}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Books
+            </a>
+        </div>
+    </main>
+</body>
+</html>
